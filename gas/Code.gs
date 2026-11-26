@@ -1,7 +1,5 @@
 function doGet() {
-  var template = HtmlService.createTemplateFromFile('Index');
-  template.appUrl = ScriptApp.getService().getUrl();
-  return template.evaluate()
+  return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('台北市舊衣')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
