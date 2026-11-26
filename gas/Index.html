@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台北市舊衣</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.85);
+      --border-color: rgba(148, 163, 184, 0.2);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      --jelly-glow: 0 8px 32px 0 rgba(56, 189, 248, 0.15);
+      --menu-button-width: 200px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      line-height: 1.6; padding-top: 74px; min-height: 100vh; background-attachment: fixed;
+    }
+    header {
+      position: fixed; top: 0; left: 0; right: 0; height: 64px;
+      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color); display: flex; align-items: center;
+      justify-content: space-between; padding: 0 24px; z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+    header h1 {
+      font-size: 1.35rem; font-weight: 700;
+      background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-tabs { display: flex; gap: 10px; }
+    .nav-tabs.home-menu {
+      flex-direction: column;
+      width: min(var(--menu-button-width), 100%);
+      gap: 16px;
+    }
+    .nav-tabs:not(.home-menu) .nav-btn {
+      width: var(--menu-button-width);
+      flex: 0 0 var(--menu-button-width);
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color);
+      color: var(--text-secondary); padding: 6px 16px; border-radius: 50px; cursor: pointer; font-size: 0.95rem;
+    }
+    .home-menu .nav-btn {
+      min-height: 64px;
+      width: 100%;
+      border-radius: 16px;
+      font-size: 1.1rem;
+    }
+    .nav-btn:hover { color: var(--text-primary); background: rgba(56, 189, 248, 0.1); border-color: var(--accent); }
+    .nav-btn.active { color: #fff; background: var(--accent-gradient); border-color: transparent; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4); }
+    .nav-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .home-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+    }
+    .home-screen h2 {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      text-align: center;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .container { max-width: 1600px; margin: 0 auto; padding: 16px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .card {
+      background: var(--bg-card); backdrop-filter: blur(12px); border: 1px solid var(--border-color);
+      border-radius: 16px; margin-bottom: 24px; overflow: hidden; box-shadow: var(--jelly-glow);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; background: rgba(15, 23, 42, 0.4); border-bottom: 1px solid var(--border-color);
+    }
+    .card-title { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); }
+    .collapse-btn {
+      background: rgba(255, 255, 255, 0.08); color: var(--text-secondary); border: 1px solid var(--border-color);
+      padding: 4px 14px; border-radius: 50px; font-size: 0.85rem; cursor: pointer;
+    }
+    .card-body { padding: 20px; }
+    .card-body.collapsed { display: none; }
+    .search-box { display: flex; gap: 12px; max-width: 500px; margin-bottom: 20px; }
+    .search-input {
+      flex: 1; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color);
+      color: var(--text-primary); padding: 12px 16px; border-radius: 50px; font-size: 1rem; outline: none;
+    }
+    .primary-btn {
+      background: var(--accent-gradient); color: #0f172a; border: none; padding: 0 24px;
+      border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .kv-table {
+      width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color);
+    }
+    .kv-table th, .kv-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); text-align: left; }
+    .kv-table th { width: 30%; background: rgba(15, 23, 42, 0.6); color: var(--text-secondary); }
+    .kv-table td { background: rgba(30, 41, 59, 0.4); color: var(--text-primary); }
+    .table-responsive { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; }
+    .data-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+    #allRecordsTable, #filterDetailTable { min-width: 640px; }
+    .data-table th, .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.95rem; }
+    .data-table th { background: rgba(15, 23, 42, 0.8); color: var(--accent); cursor: pointer; }
+    .data-table tbody tr { background: rgba(30, 41, 59, 0.3); }
+    .home-title {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .addr-link { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 500; }
+    .filter-group-title { font-size: 0.9rem; color: var(--text-secondary); margin: 16px 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .clear-filter-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; cursor: pointer; }
+    .chip-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .filter-chip-btn {
+      padding: 8px 18px; border-radius: 50px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.3); color: #0f172a; display: inline-block; background-color: #38bdf8;
+    }
+    .filter-chip-btn.selected { border-color: #fff; box-shadow: 0 0 15px rgba(255,255,255,0.8); font-weight: 700; }
+    .org-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .org-chip-btn {
+      width: 100%; height: 50px; display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+      text-align: left; font-size: 0.88rem; padding: 6px 16px; border-radius: 50px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2); cursor: pointer; transition: all 0.2s;
+      background: rgba(15, 23, 42, 0.85); color: #f8fafc; font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .org-chip-btn:hover { filter: brightness(1.2); transform: translateY(-1px); border-color: rgba(255,255,255,0.4); }
+    .org-chip-btn.selected {
+      background: #f8fafc; color: #0f172a; border-color: #ffffff;
+      box-shadow: 0 0 18px rgba(255,255,255,0.8); font-weight: 700;
+    }
+    .org-icon {
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 12px; color: #fff; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3);
+    }
+    .map-canvas { width: 100%; height: 520px; border-radius: 12px; }
+    .streetview-canvas { width: 100%; height: 360px; border-radius: 12px; margin-top: 12px; }
+    .map-status { color: var(--text-secondary); margin-bottom: 12px; }
+    .map-link-button {
+      border: 0; background: transparent; color: var(--accent); text-decoration: underline;
+      cursor: pointer; padding: 0; font: inherit; font-weight: 700;
+    }
+    #loader { text-align: center; padding: 80px 20px; color: var(--accent); font-size: 1.2rem; font-weight: 500; }
+    @media (max-width: 840px) {
+      body { padding-top: 72px; }
+      header { height: 64px; padding: 0 12px; }
+      header h1 { font-size: 1.15rem; }
+      .container { padding: 12px 10px; }
+      .card { margin-bottom: 16px; border-radius: 12px; }
+      .card-header { padding: 12px 14px; }
+      .card-title { font-size: 1rem; }
+      .card-body { padding: 14px; }
+      .data-table th, .data-table td { padding: 9px 10px; font-size: 0.88rem; }
+      .table-responsive { border-radius: 8px; }
+      .nav-toggle { display: inline-flex; }
+      .nav-tabs {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 16px 14px;
+        background: rgba(15, 23, 42, 0.98);
+        border-bottom: 1px solid var(--border-color);
+      }
+      .nav-tabs.home-menu {
+        display: flex;
+        position: static;
+        padding: 0;
+        background: transparent;
+        border: 0;
+      }
+      .nav-tabs.open { display: flex; }
+      .nav-tabs.open .nav-btn { width: 100%; flex: 0 0 auto; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="mainHeader" style="display: none;">
+    <h1><button type="button" class="home-title" onclick="window.location.reload()">台北市舊衣</button></h1>
+    <button id="navToggle" class="nav-toggle" type="button" aria-label="開啟導覽選單"
+      aria-controls="mainNav" aria-expanded="false" onclick="toggleNavMenu()">☰</button>
+  </header>
+
+  <div id="homeScreen" class="home-screen">
+    <h2>台北市舊衣回收地點</h2>
+    <nav id="mainNav" class="nav-tabs home-menu" aria-label="主要選單">
+      <button class="nav-btn active" onclick="openApp('tab-id', this)">編號或地址</button>
+      <button class="nav-btn" onclick="openApp('tab-filter', this)">行政區 + 里別 + 團體</button>
+      <button class="nav-btn" onclick="openApp('tab-other', this)">其他</button>
+    </nav>
+  </div>
+
+  <div class="container">
+    <div id="loader">正在載入台北市核准舊衣回收箱資料，請稍候...</div>
+
+    <!-- 分頁 1：編號與地址搜尋 -->
+    <section id="tab-id" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">編號 / 地址搜尋</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">收合</button>
+        </div>
+        <div class="card-body">
+          <div class="search-box">
+            <input type="text" id="searchInput" class="search-input"
+              placeholder="輸入回收箱編號或台北市地址 (按 Enter 搜尋)" onkeyup="handleSearchEnter(event)">
+            <button class="primary-btn" onclick="searchByInput()">搜尋</button>
+          </div>
+          <p class="map-status" id="searchStatus" role="status">輸入純數字編號，或輸入地址定位。</p>
+          <div id="idSearchResult"><p style="color: var(--text-secondary);">編號查詢結果會顯示於此。</p></div>
+        </div>
+      </div>
+
+      <div id="idSearchMapSlot">
+        <div class="card" id="searchMapCard" style="display: none;">
+          <div class="card-header">
+            <span class="card-title">搜尋結果地圖與街景</span>
+            <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          </div>
+          <div class="card-body collapsed">
+            <p class="map-status" id="searchMapStatus" role="status">搜尋地址或編號後顯示地圖。</p>
+            <div class="map-canvas" id="searchMapCanvas" aria-label="搜尋結果地圖"></div>
+            <p class="map-status" id="searchStreetViewStatus" role="status" style="margin-top:12px; display:none;">街景尚未載入定位。</p>
+            <div class="streetview-canvas" id="searchStreetViewCanvas" aria-label="搜尋位置街景" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="districtSummaryTitle">各行政區數量統計</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+        </div>
+        <div class="card-body collapsed">
+          <div class="table-responsive">
+            <table class="data-table" id="districtSummaryTable">
+              <thead><tr><th>行政區</th><th>數量</th></tr></thead>
+              <tbody><tr><td colspan="2" style="color: var(--text-secondary);">請先進行編號查詢</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title" id="allRecordsTitle">核准地點總覽清單</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+        </div>
+        <div class="card-body collapsed">
+          <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
+            <table class="data-table" id="allRecordsTable">
+              <thead>
+                <tr>
+                  <th onclick="sortAllTable('index')">數量 ⇅</th>
+                  <th onclick="sortAllTable('id')">編號 ⇅</th>
+                  <th onclick="sortAllTable('district')">行政區 ⇅</th>
+                  <th onclick="sortAllTable('village')">里別 ⇅</th>
+                  <th onclick="sortAllTable('address')">核准地點 ⇅</th>
+                </tr>
+              </thead>
+              <tbody><tr><td colspan="5" style="color: var(--text-secondary);">請先輸入編號查詢以載入清單</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="idListMapSlot"></div>
+
+    </section>
+
+    <!-- 分頁 2：行政區+里別+團體查詢 -->
+    <section id="tab-filter" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">條件篩選 (雙向即時聯動)</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+        </div>
+        <div class="card-body collapsed">
+          <div class="filter-group-title">
+            <span>行政區 (可複選)</span>
+            <button class="clear-filter-btn" onclick="resetFilters()">清除全部篩選</button>
+          </div>
+          <div id="districtChips" class="chip-container"></div>
+
+          <div id="villageWrapper" style="display: none;">
+            <div class="filter-group-title">
+              <span>里別 (可複選)</span>
+              <button class="collapse-btn" onclick="toggleVillageSection(this)">展開</button>
+            </div>
+            <div id="villageChips" class="chip-container" style="display: none;"></div>
+          </div>
+
+          <div class="filter-group-title"><span>團體名稱 (可複選)</span></div>
+          <div id="orgChips" class="org-grid"></div>
+        </div>
+      </div>
+
+      <div class="card" id="filterStatsCard" style="display: none;">
+        <div class="card-header">
+          <span class="card-title" id="filterStatsTitle">篩選統計表</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+        </div>
+        <div class="card-body collapsed">
+          <div class="table-responsive">
+            <table class="data-table" id="filterStatsTable"><thead></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">地點明細</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+        </div>
+        <div class="card-body collapsed">
+          <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
+            <table class="data-table" id="filterDetailTable">
+              <thead>
+                <tr>
+                  <th onclick="sortFilterTable('id')">編號 ⇅</th>
+                  <th onclick="sortFilterTable('district')">行政區 ⇅</th>
+                  <th onclick="sortFilterTable('village')">里別 ⇅</th>
+                  <th onclick="sortFilterTable('address')">核准地點 ⇅</th>
+                  <th onclick="sortFilterTable('org')">團體名稱 ⇅</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="filterListMapSlot">
+        <div class="card" id="listMapCard" style="display: none;">
+          <div class="card-header">
+            <span class="card-title">列表地圖</span>
+            <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          </div>
+          <div class="card-body collapsed">
+            <p class="map-status" id="listMapStatus" role="status">列表載入後顯示地圖。</p>
+            <div class="map-canvas" id="listMapCanvas" aria-label="列表地點地圖"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁 3：其他 -->
+    <section id="tab-other" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">資料更新資訊</span>
+          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+        </div>
+        <div class="card-body collapsed">
+          <table class="kv-table">
+            <tbody>
+              <tr><th>更新日期</th><td id="infoUpdateDate">-</td></tr>
+              <tr><th>上次更新日期</th><td id="infoLastUpdateDate">-</td></tr>
+              <tr><th>資料筆數</th><td id="infoTotalCount">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let ALL_RECORDS = [], currentOrgRecords = [], allTableData = [];
+    let allTableSort = { key: 'index', asc: true };
+    let selectedDistricts = new Set(), selectedVillages = new Set(), selectedOrgs = new Set();
+    let filterStatsData = [], filterStatsSort = { key: 'count', asc: false };
+    let orgStyleMap = {};
+    let GOOGLE_MAPS = { search: null, list: null };
+    let MAP_MARKERS = { search: [], list: [] };
+    let MAP_INFO_WINDOWS = { search: null, list: null };
+    let STREET_VIEW_PANORAMAS = { search: null };
+    let LAST_SEARCH_POSITION = null;
+    let LAST_SEARCH_ZOOM = 17;
+    let LAST_SEARCH_MODE = null;
+    let HAS_ID_SEARCH_RESULT = false;
+    let GOOGLE_MAPS_API_STATE = 'not-loaded';
+    let GOOGLE_MAPS_API_CALLBACKS = [];
+    let PENDING_FILTER_RECORDS = null;
+    let PENDING_ID_LIST_RECORDS = null;
+
+    const PALETTE = [
+      { color: '#e11d48', symbol: '▲' },
+      { color: '#2563eb', symbol: '■' },
+      { color: '#16a34a', symbol: '⬟' },
+      { color: '#d97706', symbol: '★' },
+      { color: '#9333ea', symbol: '◆' },
+      { color: '#0891b2', symbol: '✚' },
+      { color: '#be185d', symbol: '⬢' },
+      { color: '#4f46e5', symbol: '⌂' }
+    ];
+
+    window.onload = function() {
+      google.script.run
+        .withSuccessHandler(initApp)
+        .withFailureHandler(err => {
+          document.getElementById('loader').innerHTML = '<span style="color: #f87171;">資料載入失敗：' + escapeHtml(err.message) + '</span>';
+        })
+        .getAppData();
+    };
+
+    function setMapStatus(mapType, message) {
+      const status = document.getElementById(mapType + 'MapStatus');
+      if (status) status.textContent = message;
+    }
+
+    function ensureGoogleMaps(callback) {
+      if (GOOGLE_MAPS_API_STATE === 'loaded') {
+        callback();
+        return;
+      }
+      GOOGLE_MAPS_API_CALLBACKS.push(callback);
+      if (GOOGLE_MAPS_API_STATE === 'loading') return;
+
+      GOOGLE_MAPS_API_STATE = 'loading';
+      google.script.run
+        .withSuccessHandler(loadGoogleMaps)
+        .withFailureHandler(err => failGoogleMaps('無法讀取地圖設定：' + err.message))
+        .getMapsApiKey();
+    }
+
+    function failGoogleMaps(message) {
+      GOOGLE_MAPS_API_STATE = 'failed';
+      ['search', 'list'].forEach(mapType => setMapStatus(mapType, message));
+      const searchStatus = document.getElementById('searchStatus');
+      if (searchStatus && searchStatus.textContent.indexOf('正在') === 0) {
+        searchStatus.textContent = message;
+      }
+      const idResult = document.getElementById('idSearchResult');
+      if (idResult && idResult.querySelector('.kv-table')) {
+        const error = document.createElement('p');
+        error.style.color = '#f87171';
+        error.textContent = message;
+        idResult.appendChild(error);
+      }
+      GOOGLE_MAPS_API_CALLBACKS = [];
+    }
+
+    function loadGoogleMaps(apiKey) {
+      if (!apiKey) {
+        failGoogleMaps('尚未設定 Google Maps API 金鑰。請在 Apps Script 專案設定的指令碼屬性中新增 GOOGLE_MAPS_API_KEY。');
+        return;
+      }
+
+      window.initGoogleMap = initGoogleMap;
+      window.gm_authFailure = () => {
+        failGoogleMaps('Google Maps API 驗證失敗，請檢查 API 金鑰、Maps JavaScript API 與帳單設定。');
+      };
+      const script = document.createElement('script');
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&callback=initGoogleMap&loading=async';
+      script.async = true;
+      script.onerror = () => failGoogleMaps('Google 地圖載入失敗，請確認 Maps JavaScript API 與 API 金鑰設定。');
+      document.head.appendChild(script);
+    }
+
+    function initGoogleMap() {
+      const mapStyles = [
+        { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+        { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
+        { featureType: 'transit', elementType: 'all', stylers: [{ visibility: 'off' }] }
+      ];
+      ['search', 'list'].forEach(mapType => {
+        const canvasId = mapType + 'MapCanvas';
+        GOOGLE_MAPS[mapType] = new google.maps.Map(document.getElementById(canvasId), {
+          center: { lat: 25.0478, lng: 121.5319 },
+          zoom: 11,
+          mapTypeControl: false,
+          styles: mapStyles
+        });
+        MAP_INFO_WINDOWS[mapType] = new google.maps.InfoWindow();
+      });
+      buildMapMarkers('search', ALL_RECORDS);
+      buildMapMarkers('list', ALL_RECORDS);
+      updateMap('search', ALL_RECORDS);
+      updateMap('list', PENDING_FILTER_RECORDS || ALL_RECORDS);
+      GOOGLE_MAPS_API_STATE = 'loaded';
+      GOOGLE_MAPS_API_CALLBACKS.splice(0).forEach(callback => callback());
+    }
+
+    function haversineDistance(lat1, lng1, lat2, lng2) {
+      const toRadians = degrees => degrees * Math.PI / 180;
+      const earthRadius = 6371000;
+      const deltaLat = toRadians(lat2 - lat1);
+      const deltaLng = toRadians(lng2 - lng1);
+      const a = Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+        Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+        Math.sin(deltaLng / 2) * Math.sin(deltaLng / 2);
+      return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function parseCoordinates(mapValue) {
+      const value = String(mapValue || '').trim();
+      if (!value) return null;
+
+      const candidates = [value];
+      try {
+        const url = new URL(value);
+        candidates.push(url.searchParams.get('query') || '', url.searchParams.get('q') || '', url.pathname, url.hash);
+      } catch (e) {
+        // Raw coordinate values are expected for non-URL cells.
+      }
+
+      for (const candidate of candidates) {
+        const matches = String(candidate).match(/-?\d{1,2}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?/g) || [];
+        for (const match of matches) {
+          const parts = match.split(',').map(Number);
+          if (Number.isFinite(parts[0]) && Number.isFinite(parts[1]) &&
+              Math.abs(parts[0]) <= 90 && Math.abs(parts[1]) <= 180) {
+            return { lat: parts[0], lng: parts[1] };
+          }
+        }
+      }
+      return null;
+    }
+
+    function makeMarkerIcon(record) {
+      const style = orgStyleMap[record.org] || { color: '#38bdf8', symbol: '●' };
+      const safeSymbol = String(style.symbol || '●').replace('&', '&amp;').replace('<', '&lt;');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42">
+        <path d="M21 40C21 40 7 28 7 17C7 9.27 13.27 3 21 3C28.73 3 35 9.27 35 17C35 28 21 40 21 40Z" fill="${style.color}" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="21" cy="17" r="10" fill="rgba(255,255,255,0.18)"/>
+        <text x="21" y="22" text-anchor="middle" font-size="14" font-family="Arial" font-weight="700" fill="#ffffff">${safeSymbol}</text>
+      </svg>`;
+      return {
+        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg),
+        scaledSize: new google.maps.Size(42, 42),
+        anchor: new google.maps.Point(21, 40)
+      };
+    }
+
+    function buildMapMarkers(mapType, records) {
+      if (!GOOGLE_MAPS[mapType]) return;
+      MAP_MARKERS[mapType].forEach(item => item.marker.setMap(null));
+      MAP_MARKERS[mapType] = records.reduce((markers, record) => {
+        const position = parseCoordinates(record.mapUrl);
+        if (!position) return markers;
+
+        const marker = new google.maps.Marker({
+          position,
+          icon: makeMarkerIcon(record),
+          title: `編號：${record.id}\n團體名稱：${record.org}\n核准地點：${record.address}`
+        });
+        marker.addListener('click', () => {
+          const content = document.createElement('div');
+          content.style.cssText = 'min-width:220px; max-width:300px; color:#111827; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif; line-height:1.7;';
+
+          const idLine = document.createElement('div');
+          const idLabel = document.createElement('strong');
+          idLabel.textContent = '編號：';
+          idLine.append(idLabel, document.createTextNode(record.id));
+          content.appendChild(idLine);
+
+          const orgLine = document.createElement('div');
+          const orgLabel = document.createElement('strong');
+          orgLabel.textContent = '團體名稱：';
+          orgLine.append(orgLabel, document.createTextNode(record.org));
+          content.appendChild(orgLine);
+
+          const addressLine = document.createElement('div');
+          const addressLabel = document.createElement('strong');
+          addressLabel.textContent = '核准地點：';
+          addressLine.append(addressLabel, document.createTextNode(record.address));
+          content.appendChild(addressLine);
+          const link = document.createElement('a');
+          link.href = getMapUrl('台北市' + record.district + record.address, record.mapUrl);
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '在 Google 地圖中開啟';
+          content.appendChild(link);
+          MAP_INFO_WINDOWS[mapType].setContent(content);
+          MAP_INFO_WINDOWS[mapType].open({ map: GOOGLE_MAPS[mapType], anchor: marker });
+        });
+        markers.push({ record, position, marker });
+        return markers;
+      }, []);
+    }
+
+    function updateMap(mapType, records) {
+      if (!GOOGLE_MAPS[mapType]) return;
+
+      const visibleRecords = new Set(records);
+      const bounds = new google.maps.LatLngBounds();
+      let locatedCount = 0;
+      MAP_MARKERS[mapType].forEach(item => {
+        const visible = visibleRecords.has(item.record);
+        item.marker.setMap(visible ? GOOGLE_MAPS[mapType] : null);
+        if (visible) {
+          bounds.extend(item.position);
+          locatedCount++;
+        }
+      });
+
+      const missingCount = records.length - locatedCount;
+      setMapStatus(mapType, `目前顯示 ${records.length} 筆：地圖標示 ${locatedCount} 個已有座標的地點；${missingCount} 筆沒有可用座標。`);
+      if (locatedCount === 1) {
+        GOOGLE_MAPS[mapType].setCenter(bounds.getCenter());
+        GOOGLE_MAPS[mapType].setZoom(16);
+      } else if (locatedCount > 1) {
+        GOOGLE_MAPS[mapType].fitBounds(bounds);
+      } else {
+        GOOGLE_MAPS[mapType].setCenter({ lat: 25.0478, lng: 121.5319 });
+        GOOGLE_MAPS[mapType].setZoom(11);
+      }
+    }
+
+    function centerMapAt(mapType, position, zoom) {
+      const map = GOOGLE_MAPS[mapType];
+      if (!map) return;
+      setTimeout(() => {
+        google.maps.event.trigger(map, 'resize');
+        map.setCenter(position);
+        map.setZoom(zoom);
+      }, 150);
+    }
+
+    function setInitialCollapsedCards() {
+      const searchCard = document.querySelector('#tab-id > .card');
+      document.querySelectorAll('.card').forEach(card => {
+        const cardBody = card.querySelector('.card-body');
+        const collapseBtn = card.querySelector('.collapse-btn');
+        if (!cardBody || !collapseBtn) return;
+
+        if (card === searchCard) {
+          cardBody.classList.remove('collapsed');
+          collapseBtn.textContent = '收合';
+        } else {
+          cardBody.classList.add('collapsed');
+          collapseBtn.textContent = '展開';
+        }
+      });
+
+      const villageChips = document.getElementById('villageChips');
+      const villageBtn = document.querySelector('#villageWrapper .collapse-btn');
+      if (villageChips) villageChips.style.display = 'none';
+      if (villageBtn) villageBtn.textContent = '展開';
+    }
+
+    function setTabCollapsedCards(tabId) {
+      document.querySelectorAll('.tab-section').forEach(section => {
+        section.querySelectorAll('.card').forEach(card => {
+          const cardBody = card.querySelector('.card-body');
+          const collapseBtn = card.querySelector('.collapse-btn');
+          if (!cardBody || !collapseBtn) return;
+
+          const shouldExpand =
+            (tabId === 'tab-id' && card === document.querySelector('#tab-id > .card')) ||
+            (tabId === 'tab-filter' && card.querySelector('#districtChips'));
+
+          cardBody.classList.toggle('collapsed', !shouldExpand);
+          collapseBtn.textContent = shouldExpand ? '收合' : '展開';
+        });
+      });
+
+      if (tabId === 'tab-filter') {
+        const villageChips = document.getElementById('villageChips');
+        const villageBtn = document.querySelector('#villageWrapper .collapse-btn');
+        if (villageChips) villageChips.style.display = 'none';
+        if (villageBtn) villageBtn.textContent = '展開';
+      }
+    }
+
+    function initApp(data) {
+      try {
+        document.getElementById('loader').style.display = 'none';
+        document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+        setInitialCollapsedCards();
+
+        const rawRecords = (data && data.records) ? data.records : [];
+        const info = (data && data.info) ? data.info : {};
+
+        document.getElementById('infoUpdateDate').textContent = info.updateDate || '-';
+        document.getElementById('infoLastUpdateDate').textContent = info.lastUpdateDate || '-';
+        document.getElementById('infoTotalCount').textContent = info.totalCount || rawRecords.length;
+
+        const uniqueOrgs = [...new Set(rawRecords.map(r => r.org).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+        uniqueOrgs.forEach((org, idx) => {
+          orgStyleMap[org] = PALETTE[idx % PALETTE.length];
+        });
+
+        ALL_RECORDS = rawRecords;
+
+        if (GOOGLE_MAPS.search) {
+          buildMapMarkers('search', ALL_RECORDS);
+          buildMapMarkers('list', ALL_RECORDS);
+          updateMap('search', ALL_RECORDS);
+          updateMap('list', PENDING_FILTER_RECORDS || ALL_RECORDS);
+        }
+        renderFilterButtons();
+        renderFilterResults();
+        document.getElementById('homeScreen').style.display = 'flex';
+      } catch (e) {
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('loader').innerHTML = '<span style="color: #f87171;">前端初始化發生錯誤：' + escapeHtml(e.message) + '</span>';
+      }
+    }
+
+    function openApp(tabId, btn) {
+      const nav = document.getElementById('mainNav');
+      nav.classList.remove('home-menu');
+      document.getElementById('mainHeader').appendChild(nav);
+      document.getElementById('mainHeader').style.display = 'flex';
+      document.getElementById('homeScreen').style.display = 'none';
+      switchTab(tabId, btn);
+    }
+
+    function toggleNavMenu() {
+      const nav = document.getElementById('mainNav');
+      const toggle = document.getElementById('navToggle');
+      const isOpen = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.setAttribute('aria-label', isOpen ? '關閉導覽選單' : '開啟導覽選單');
+      toggle.textContent = isOpen ? '×' : '☰';
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      setTabCollapsedCards(tabId);
+      document.getElementById('mainNav').classList.remove('open');
+      document.getElementById('navToggle').setAttribute('aria-expanded', 'false');
+      document.getElementById('navToggle').setAttribute('aria-label', '開啟導覽選單');
+      document.getElementById('navToggle').textContent = '☰';
+      if (tabId === 'tab-id') {
+        document.getElementById('idSearchMapSlot').appendChild(document.getElementById('searchMapCard'));
+        document.getElementById('idListMapSlot').appendChild(document.getElementById('listMapCard'));
+        if (LAST_SEARCH_MODE) revealMapCard('searchMapCard');
+        else document.getElementById('searchMapCard').style.display = 'none';
+        if (HAS_ID_SEARCH_RESULT && LAST_SEARCH_MODE === 'id') revealMapCard('listMapCard', true);
+        else document.getElementById('listMapCard').style.display = 'none';
+        if (GOOGLE_MAPS.search) {
+          setTimeout(() => {
+            google.maps.event.trigger(GOOGLE_MAPS.search, 'resize');
+            if (LAST_SEARCH_POSITION) {
+              GOOGLE_MAPS.search.setCenter(LAST_SEARCH_POSITION);
+              GOOGLE_MAPS.search.setZoom(LAST_SEARCH_ZOOM);
+            }
+          }, 100);
+        }
+      }
+      if (tabId === 'tab-filter') {
+        document.getElementById('filterListMapSlot').appendChild(document.getElementById('listMapCard'));
+        document.getElementById('listMapCard').style.display = 'block';
+      }
+      const mapType = (tabId === 'tab-filter' || tabId === 'tab-id') ? 'list' : null;
+      const shouldLoadListMap = tabId === 'tab-filter' ||
+        (tabId === 'tab-id' && HAS_ID_SEARCH_RESULT && LAST_SEARCH_MODE === 'id');
+      if (mapType && GOOGLE_MAPS[mapType] && shouldLoadListMap) {
+        google.maps.event.trigger(GOOGLE_MAPS[mapType], 'resize');
+        updateMap(mapType, tabId === 'tab-id' ? (PENDING_ID_LIST_RECORDS || ALL_RECORDS) :
+          (PENDING_FILTER_RECORDS || ALL_RECORDS));
+      } else if (shouldLoadListMap && !GOOGLE_MAPS.list) {
+        ensureGoogleMaps(() => {
+          google.maps.event.trigger(GOOGLE_MAPS.list, 'resize');
+          updateMap('list', tabId === 'tab-id' ? (PENDING_ID_LIST_RECORDS || ALL_RECORDS) :
+            (PENDING_FILTER_RECORDS || ALL_RECORDS));
+        });
+      }
+    }
+
+    function toggleCollapse(btn) {
+      const cardBody = btn.closest('.card').querySelector('.card-body');
+      const isCollapsed = cardBody.classList.toggle('collapsed');
+      btn.textContent = isCollapsed ? '展開' : '收合';
+      const canvas = cardBody.querySelector('.map-canvas');
+      if (!isCollapsed && canvas) {
+        const mapType = canvas.id.replace('MapCanvas', '');
+        if (GOOGLE_MAPS[mapType]) {
+          google.maps.event.trigger(GOOGLE_MAPS[mapType], 'resize');
+          if (mapType === 'search' && LAST_SEARCH_POSITION) {
+            GOOGLE_MAPS.search.setCenter(LAST_SEARCH_POSITION);
+            GOOGLE_MAPS.search.setZoom(LAST_SEARCH_ZOOM);
+          }
+        }
+      }
+    }
+
+    function revealMapCard(cardId, keepCollapsed) {
+      const card = document.getElementById(cardId);
+      card.style.display = 'block';
+      const cardBody = card.querySelector('.card-body');
+      const collapseBtn = card.querySelector('.collapse-btn');
+      cardBody.classList.toggle('collapsed', Boolean(keepCollapsed));
+      collapseBtn.textContent = keepCollapsed ? '展開' : '收合';
+    }
+
+    function toggleVillageSection(btn) {
+      const chips = document.getElementById('villageChips');
+      const isCollapsed = chips.style.display === 'none';
+      chips.style.display = isCollapsed ? 'flex' : 'none';
+      btn.textContent = isCollapsed ? '收合' : '展開';
+    }
+
+    function handleSearchEnter(e) { if (e.key === 'Enter') searchByInput(); }
+
+    function searchByInput() {
+      const input = document.getElementById('searchInput');
+      const query = input.value.trim();
+      if (!query) {
+        document.getElementById('searchStatus').textContent = '請輸入編號或地址。';
+        return;
+      }
+      input.value = '';
+      document.getElementById('searchStatus').textContent = '正在搜尋：' + query;
+      if (/^[0-9]+$/.test(query)) searchById(query);
+      else searchByAddress(query);
+    }
+
+    function searchByAddress(query) {
+      query = String(query || '').trim();
+      if (!query) return;
+      query = query.replace(/^(台北市|臺北市)/, '').trim();
+      if (!query) {
+        document.getElementById('searchStatus').textContent = '請輸入完整地址。';
+        return;
+      }
+      const fullAddress = '台北市' + query;
+      document.getElementById('searchStatus').textContent = '正在定位：' + fullAddress;
+      HAS_ID_SEARCH_RESULT = false;
+      LAST_SEARCH_MODE = null;
+      document.getElementById('searchMapCard').style.display = 'none';
+      document.getElementById('listMapCard').style.display = 'none';
+      document.getElementById('idSearchResult').innerHTML =
+        '<p style="color: var(--text-secondary);">地址定位結果會顯示於地圖。</p>';
+      ensureGoogleMaps(() => {
+        new google.maps.Geocoder().geocode({ address: fullAddress, region: 'TW' }, (results, status) => {
+          if (status !== 'OK' || !results || !results.length) {
+            document.getElementById('searchStatus').textContent = '找不到「' + fullAddress + '」的定位。';
+            document.getElementById('searchMapStatus').textContent = '地址定位失敗。';
+            return;
+          }
+
+          const position = results[0].geometry.location;
+          LAST_SEARCH_MODE = 'address';
+          revealMapCard('searchMapCard');
+          document.getElementById('searchStatus').textContent = '已定位：' + fullAddress;
+
+          const nearby = ALL_RECORDS.filter(record => {
+            const coordinates = parseCoordinates(record.mapUrl);
+            if (!coordinates) return false;
+            const distance = haversineDistance(position.lat(), position.lng(), coordinates.lat, coordinates.lng);
+            return distance <= 3000;
+          });
+          buildMapMarkers('search', nearby);
+          const searchMarker = new google.maps.Marker({
+            position,
+            map: GOOGLE_MAPS.search,
+            title: fullAddress,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 9,
+              fillColor: '#ef4444',
+              fillOpacity: 1,
+              strokeColor: '#ffffff',
+              strokeWeight: 2
+            }
+          });
+          MAP_MARKERS.search.push({
+            record: { id: '__address_search__', address: fullAddress, org: '', district: '' },
+            position: { lat: position.lat(), lng: position.lng() },
+            marker: searchMarker
+          });
+          updateAddressMap(position, nearby);
+          showStreetView(position);
+          document.getElementById('searchMapCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+      });
+    }
+
+    function updateAddressMap(position, nearbyRecords) {
+      let markedCount = 0;
+      MAP_MARKERS.search.forEach(item => {
+        if (item.record.id === '__address_search__') {
+          item.marker.setMap(GOOGLE_MAPS.search);
+          return;
+        }
+        const show = nearbyRecords.includes(item.record);
+        item.marker.setMap(show ? GOOGLE_MAPS.search : null);
+        if (show) markedCount++;
+      });
+      LAST_SEARCH_POSITION = position;
+      LAST_SEARCH_ZOOM = 17;
+      centerMapAt('search', position, LAST_SEARCH_ZOOM);
+      document.getElementById('searchMapStatus').textContent =
+        `地址附近顯示 ${markedCount} 個核准地點標籤${markedCount === 0 ? '（目前沒有附近座標資料）。' : '。'}`;
+    }
+
+    function showStreetView(position) {
+      const status = document.getElementById('searchStreetViewStatus');
+      status.textContent = '正在載入所選位置附近的街景...';
+      document.getElementById('searchStreetViewStatus').style.display = 'block';
+      document.getElementById('searchStreetViewCanvas').style.display = 'block';
+      STREET_VIEW_PANORAMAS.search = new google.maps.StreetViewPanorama(
+        document.getElementById('searchStreetViewCanvas'),
+        {
+          position,
+          pov: { heading: 34, pitch: 5 },
+          zoom: 1,
+          addressControl: true,
+          linksControl: true,
+          panControl: true,
+          enableCloseButton: false
+        }
+      );
+      const panorama = STREET_VIEW_PANORAMAS.search;
+      google.maps.event.addListenerOnce(panorama, 'pano_changed', () => {
+        status.textContent = panorama.getPano()
+          ? '街景已載入所選位置附近。'
+          : '所選位置附近沒有可用街景。';
+      });
+    }
+
+    function getMapUrl(address, mapVal) {
+      // 如果 J 欄（mapVal）本身就有內容（無論是座標或完整網址），直接優先採用！
+      if (mapVal && mapVal.trim() !== "") {
+        if (mapVal.indexOf('http://') === 0 || mapVal.indexOf('https://') === 0) {
+          return mapVal;
+        }
+        // 如果 J 欄放的是經緯度座標（例如 25.0282149,121.5593489），直接組合成精準的 Google Maps 坐標連結
+        return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapVal);
+      }
+      // 若都沒有，才用地址退回搜尋
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address);
+    }
+
+    function searchById(query) {
+      query = String(query || '').trim();
+      if (!query) return;
+      HAS_ID_SEARCH_RESULT = false;
+      LAST_SEARCH_MODE = null;
+      document.getElementById('searchMapCard').style.display = 'none';
+      document.getElementById('listMapCard').style.display = 'none';
+
+      const found = ALL_RECORDS.find(r => r.id.toLowerCase() === query.toLowerCase());
+      const resultDiv = document.getElementById('idSearchResult');
+      if (!found) {
+        HAS_ID_SEARCH_RESULT = false;
+        document.getElementById('listMapCard').style.display = 'none';
+        document.getElementById('searchStatus').textContent = `找不到編號「${query}」的資料。`;
+        resultDiv.innerHTML = `<p style="color: #f87171;">找不到編號「${escapeHtml(query)}」的資料。</p>`;
+        return;
+      }
+      HAS_ID_SEARCH_RESULT = true;
+      LAST_SEARCH_MODE = 'id';
+      document.getElementById('searchStatus').textContent = `找到編號 ${found.id}，正在定位地圖。`;
+
+      const linkUrl = getMapUrl("台北市" + found.district + found.address, found.mapUrl);
+      const addrHtml = `<a href="${linkUrl}" target="_blank" class="addr-link">${escapeHtml(found.address)}</a>`;
+
+      resultDiv.innerHTML = `
+        <table class="kv-table">
+          <tbody>
+            <tr><th>編號</th><td>${escapeHtml(found.id)}</td></tr>
+            <tr><th>行政區</th><td>${escapeHtml(found.district)}</td></tr>
+            <tr><th>里別</th><td>${escapeHtml(found.village)}</td></tr>
+            <tr><th>核准地點</th><td>${addrHtml}</td></tr>
+            <tr><th>團體名稱</th><td>${escapeHtml(found.org)}</td></tr>
+            <tr><th>負責人</th><td>${escapeHtml(found.leader)}</td></tr>
+            <tr><th>核准數量</th><td>${escapeHtml(found.approvedQty)}</td></tr>
+            <tr><th>總數量</th><td>${escapeHtml(found.totalQty)}</td></tr>
+          </tbody>
+        </table>
+      `;
+
+      updateOrgRelatedSections(found.org);
+      PENDING_ID_LIST_RECORDS = currentOrgRecords;
+      if (GOOGLE_MAPS.list) {
+        buildMapMarkers('list', currentOrgRecords);
+        updateMap('list', currentOrgRecords);
+      }
+      if (GOOGLE_MAPS.search) {
+        buildMapMarkers('search', [found]);
+        updateMap('search', [found]);
+      }
+      ensureGoogleMaps(() => {
+        revealMapCard('searchMapCard');
+        revealMapCard('listMapCard', true);
+        buildMapMarkers('search', [found]);
+        updateMap('search', [found]);
+        buildMapMarkers('list', currentOrgRecords);
+        updateMap('list', currentOrgRecords);
+        focusRecordOnMap('search', found);
+        const position = parseCoordinates(found.mapUrl);
+        if (position) {
+          showStreetView(position);
+        } else {
+          document.getElementById('searchStreetViewStatus').style.display = 'block';
+          document.getElementById('searchStreetViewCanvas').style.display = 'none';
+          document.getElementById('searchStreetViewStatus').textContent = '此地點沒有可用座標，無法顯示街景。';
+        }
+      });
+      setTimeout(() => { document.getElementById('searchMapCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
+    }
+
+    function updateOrgRelatedSections(orgName) {
+      document.getElementById('districtSummaryTitle').textContent = `各行政區數量統計 (團體：${orgName})`;
+      const counts = {};
+      currentOrgRecords = ALL_RECORDS.filter(r => r.org === orgName);
+      currentOrgRecords.forEach(r => { if (r.district) counts[r.district] = (counts[r.district] || 0) + 1; });
+
+      const tbody = document.querySelector('#districtSummaryTable tbody');
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      tbody.innerHTML = entries.length === 0 ? `<tr><td colspan="2">該團體無對應行政區資料</td></tr>` : entries.map(([dist, cnt]) => `<tr><td>${escapeHtml(dist)}</td><td>${cnt}</td></tr>`).join('');
+
+      document.getElementById('allRecordsTitle').textContent = `核准地點總覽清單 (團體：${orgName})`;
+      allTableData = currentOrgRecords.map((r, i) => ({ ...r, index: i + 1 }));
+      renderAllRecordsTable();
+      PENDING_ID_LIST_RECORDS = currentOrgRecords;
+      if (GOOGLE_MAPS.list) {
+        buildMapMarkers('list', currentOrgRecords);
+        updateMap('list', currentOrgRecords);
+      }
+    }
+
+    function sortAllTable(key) {
+      if (allTableSort.key === key) { allTableSort.asc = !allTableSort.asc; } else { allTableSort.key = key; allTableSort.asc = true; }
+      allTableData.sort((a, b) => {
+        let valA = a[key], valB = b[key];
+        if (key === 'index') return allTableSort.asc ? valA - valB : valB - valA;
+        return allTableSort.asc ? String(valA).localeCompare(String(valB), 'zh-Hant', { numeric: true }) : String(valB).localeCompare(String(valA), 'zh-Hant', { numeric: true });
+      });
+      renderAllRecordsTable();
+    }
+
+    function renderAllRecordsTable() {
+      const tbody = document.querySelector('#allRecordsTable tbody');
+      tbody.innerHTML = allTableData.length === 0 ? `<tr><td colspan="5">無符合條件的資料</td></tr>` : allTableData.map(r => {
+        const linkUrl = getMapUrl("台北市" + r.district + r.address, r.mapUrl);
+        const addrHtml = `<a href="${linkUrl}" target="_blank" class="addr-link">${escapeHtml(r.address)}</a>`;
+        const idHtml = `<button type="button" class="map-link-button" onclick="focusRecordById('list', '${escapeJs(r.id)}')">${escapeHtml(r.id)}</button>`;
+        return `<tr><td>${r.index}</td><td>${idHtml}</td><td>${escapeHtml(r.district)}</td><td>${escapeHtml(r.village)}</td><td>${addrHtml}</td></tr>`;
+      }).join('');
+    }
+
+    function renderFilterButtons() {
+      let allDistricts = [...new Set(ALL_RECORDS.map(r => r.district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      let allOrgs = [...new Set(ALL_RECORDS.map(r => r.org).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+
+      let validDistrictsForOrgs = ALL_RECORDS;
+      if (selectedOrgs.size > 0) {
+        validDistrictsForOrgs = validDistrictsForOrgs.filter(r => selectedOrgs.has(r.org));
+      }
+      let activeDistricts = [...new Set(validDistrictsForOrgs.map(r => r.district))];
+
+      let validOrgsForDistricts = ALL_RECORDS;
+      if (selectedDistricts.size > 0) {
+        validOrgsForDistricts = validOrgsForDistricts.filter(r => selectedDistricts.has(r.district));
+      }
+      if (selectedVillages.size > 0) {
+        validOrgsForDistricts = validOrgsForDistricts.filter(r => selectedVillages.has(r.village));
+      }
+      let activeOrgs = [...new Set(validOrgsForDistricts.map(r => r.org))];
+
+      const distContainer = document.getElementById('districtChips');
+      distContainer.innerHTML = allDistricts.map(d => {
+        const hasData = activeDistricts.includes(d);
+        if (!hasData && selectedOrgs.size > 0) return '';
+        const isSelected = selectedDistricts.has(d);
+        return `<button class="filter-chip-btn ${isSelected ? 'selected' : ''}" onclick="toggleDistrict('${escapeHtml(d)}')">${escapeHtml(d)}</button>`;
+      }).join('');
+
+      const villageWrapper = document.getElementById('villageWrapper');
+      const villageContainer = document.getElementById('villageChips');
+      if (selectedDistricts.size > 0) {
+        villageWrapper.style.display = 'block';
+        let availableVillages = [...new Set(
+          ALL_RECORDS.filter(r => selectedDistricts.has(r.district)).map(r => r.village).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+        selectedVillages.forEach(v => { if (!availableVillages.includes(v)) selectedVillages.delete(v); });
+
+        villageContainer.innerHTML = availableVillages.map(v => {
+          const isSelected = selectedVillages.has(v);
+          return `<button class="filter-chip-btn ${isSelected ? 'selected' : ''}" onclick="toggleVillage('${escapeHtml(v)}')">${escapeHtml(v)}</button>`;
+        }).join('');
+      } else {
+        villageWrapper.style.display = 'none';
+        selectedVillages.clear();
+      }
+
+      const orgContainer = document.getElementById('orgChips');
+      orgContainer.innerHTML = allOrgs.map(o => {
+        const hasData = activeOrgs.includes(o);
+        if (!hasData && (selectedDistricts.size > 0 || selectedVillages.size > 0)) return '';
+        const style = orgStyleMap[o] || { color: '#38bdf8', symbol: '●' };
+        const isSelected = selectedOrgs.has(o);
+        return `
+          <button class="org-chip-btn ${isSelected ? 'selected' : ''}" onclick="toggleOrg('${escapeHtml(o)}')">
+            <span class="org-icon" style="background-color: ${style.color};">${style.symbol}</span>
+            <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(o)}">${escapeHtml(o)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleDistrict(dist) {
+      if (selectedDistricts.has(dist)) selectedDistricts.delete(dist); else selectedDistricts.add(dist);
+      renderFilterButtons();
+      renderFilterResults();
+    }
+
+    function toggleVillage(village) {
+      if (selectedVillages.has(village)) selectedVillages.delete(village); else selectedVillages.add(village);
+      renderFilterButtons();
+      renderFilterResults();
+    }
+
+    function toggleOrg(org) {
+      if (selectedOrgs.has(org)) selectedOrgs.delete(org); else selectedOrgs.add(org);
+      renderFilterButtons();
+      renderFilterResults();
+    }
+
+    function resetFilters() {
+      selectedDistricts.clear();
+      selectedVillages.clear();
+      selectedOrgs.clear();
+      renderFilterButtons();
+      renderFilterResults();
+    }
+
+    function sortFilterStatsTable(key) {
+      if (filterStatsSort.key === key) { filterStatsSort.asc = !filterStatsSort.asc; } else { filterStatsSort.key = key; filterStatsSort.asc = true; }
+      filterStatsData.sort((a, b) => {
+        let valA = a[key], valB = b[key];
+        if (key === 'count') return filterStatsSort.asc ? valA - valB : valB - valA;
+        return filterStatsSort.asc ? String(valA).localeCompare(String(valB), 'zh-Hant', { numeric: true }) : String(valB).localeCompare(String(valA), 'zh-Hant', { numeric: true });
+      });
+      renderFilterStatsTableHTML();
+    }
+
+    function renderFilterStatsTableHTML() {
+      const statsThead = document.querySelector('#filterStatsTable thead');
+      const statsTbody = document.querySelector('#filterStatsTable tbody');
+
+      if (selectedDistricts.size > 0) {
+        statsThead.innerHTML = `<tr>
+          <th onclick="sortFilterStatsTable('org')">團體名稱 ⇅</th>
+          <th onclick="sortFilterStatsTable('count')">該行政區數量 ⇅</th>
+          <th onclick="sortFilterStatsTable('leader')">負責人 ⇅</th>
+          <th onclick="sortFilterStatsTable('approvedQty')">申請數量 ⇅</th>
+          <th onclick="sortFilterStatsTable('totalQty')">核准數 ⇅</th>
+        </tr>`;
+        statsTbody.innerHTML = filterStatsData.map(st => `
+          <tr><td>${escapeHtml(st.org)}</td><td>${st.count}</td><td>${escapeHtml(st.leader)}</td><td>${escapeHtml(st.approvedQty)}</td><td>${escapeHtml(st.totalQty)}</td></tr>
+        `).join('');
+      } else if (selectedOrgs.size > 0) {
+        statsThead.innerHTML = `<tr>
+          <th onclick="sortFilterStatsTable('org')">團體名稱 ⇅</th>
+          <th onclick="sortFilterStatsTable('district')">行政區 ⇅</th>
+          <th onclick="sortFilterStatsTable('count')">數量 ⇅</th>
+        </tr>`;
+        statsTbody.innerHTML = filterStatsData.map(st => `
+          <tr><td>${escapeHtml(st.org)}</td><td>${escapeHtml(st.district)}</td><td>${st.count}</td></tr>
+        `).join('');
+      }
+    }
+
+    function renderFilterResults() {
+      let filtered = ALL_RECORDS.filter(r => {
+        if (selectedDistricts.size > 0 && !selectedDistricts.has(r.district)) return false;
+        if (selectedVillages.size > 0 && !selectedVillages.has(r.village)) return false;
+        if (selectedOrgs.size > 0 && !selectedOrgs.has(r.org)) return false;
+        return true;
+      });
+
+      const statsCard = document.getElementById('filterStatsCard');
+      const statsTitle = document.getElementById('filterStatsTitle');
+
+      if (selectedDistricts.size > 0) {
+        statsCard.style.display = 'block';
+        const orgStatsMap = {};
+        filtered.forEach(r => {
+          if (!orgStatsMap[r.org]) orgStatsMap[r.org] = { org: r.org, count: 0, leader: r.leader, approvedQty: r.approvedQty, totalQty: r.totalQty };
+          orgStatsMap[r.org].count += 1;
+        });
+        filterStatsData = Object.values(orgStatsMap);
+        const totalSum = filterStatsData.reduce((sum, item) => sum + item.count, 0);
+        statsTitle.textContent = `所選行政區統計 (${[...selectedDistricts].join('、')}) (合計數量：${totalSum})`;
+
+        filterStatsData.sort((a, b) => filterStatsSort.asc ? a[filterStatsSort.key] - b[filterStatsSort.key] : b[filterStatsSort.key] - a[filterStatsSort.key]);
+        renderFilterStatsTableHTML();
+      } else if (selectedOrgs.size > 0) {
+        statsCard.style.display = 'block';
+        const allDistrictList = [...new Set(ALL_RECORDS.map(r => r.district).filter(Boolean))];
+        filterStatsData = [];
+        selectedOrgs.forEach(org => {
+          allDistrictList.forEach(dist => {
+            const cnt = ALL_RECORDS.filter(r => r.org === org && r.district === dist).length;
+            if (cnt > 0) filterStatsData.push({ org: org, district: dist, count: cnt });
+          });
+        });
+        const totalSum = filterStatsData.reduce((sum, item) => sum + item.count, 0);
+        statsTitle.textContent = `所選團體行政區分佈統計 (合計數量：${totalSum})`;
+
+        filterStatsData.sort((a, b) => filterStatsSort.asc ? a[filterStatsSort.key] - b[filterStatsSort.key] : b[filterStatsSort.key] - a[filterStatsSort.key]);
+        renderFilterStatsTableHTML();
+      } else {
+        statsCard.style.display = 'none';
+      }
+
+      const detailTbody = document.querySelector('#filterDetailTable tbody');
+      detailTbody.innerHTML = filtered.length === 0 ? `<tr><td colspan="5">無符合條件的資料</td></tr>` : filtered.map(r => {
+        const linkUrl = getMapUrl("台北市" + r.district + r.address, r.mapUrl);
+        const addrHtml = `<a href="${linkUrl}" target="_blank" class="addr-link">${escapeHtml(r.address)}</a>`;
+        const idHtml = `<button type="button" class="map-link-button" onclick="focusRecordById('list', '${escapeJs(r.id)}')">${escapeHtml(r.id)}</button>`;
+        return `<tr><td>${idHtml}</td><td>${escapeHtml(r.district)}</td><td>${escapeHtml(r.village)}</td><td>${addrHtml}</td><td>${escapeHtml(r.org)}</td></tr>`;
+      }).join('');
+      PENDING_FILTER_RECORDS = filtered;
+      if (GOOGLE_MAPS.list) {
+        buildMapMarkers('list', ALL_RECORDS);
+        updateMap('list', filtered);
+      }
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '').replace(/\n/g, '\\n');
+    }
+
+    function focusRecordById(mapType, id) {
+      const record = ALL_RECORDS.find(r => r.id === id);
+      if (record) focusRecordOnMap(mapType, record);
+    }
+
+    function focusRecordOnMap(mapType, record) {
+      if (!record || !GOOGLE_MAPS[mapType]) return;
+      const item = MAP_MARKERS[mapType].find(markerItem => markerItem.record === record ||
+        markerItem.record.id === record.id);
+      if (!item) {
+        setMapStatus(mapType, `編號 ${record.id} 尚無可用座標。`);
+        return;
+      }
+      const zoom = mapType === 'search' ? 18 : 17;
+      if (mapType === 'search') {
+        LAST_SEARCH_POSITION = item.position;
+        LAST_SEARCH_ZOOM = zoom;
+      }
+      centerMapAt(mapType, item.position, zoom);
+      google.maps.event.trigger(item.marker, 'click');
+      const canvas = document.getElementById(mapType + 'MapCanvas');
+      if (canvas) canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
