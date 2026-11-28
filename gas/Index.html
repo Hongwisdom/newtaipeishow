@@ -101,8 +101,12 @@
     .card-title { font-size: 1.1rem; font-weight: 600; color: var(--text-primary); }
     .collapse-btn {
       background: rgba(255, 255, 255, 0.08); color: var(--text-secondary); border: 1px solid var(--border-color);
-      padding: 4px 14px; border-radius: 50px; font-size: 0.85rem; cursor: pointer;
+      display: inline-grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+      padding: 0; border-radius: 50%; font-size: 1.35rem; line-height: 1; font-weight: 700;
+      cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s;
     }
+    .collapse-btn[aria-expanded="true"] { color: #38bdf8; background: rgba(56, 189, 248, 0.14); border-color: #38bdf8; }
+    .collapse-btn[aria-expanded="false"] { color: #fbbf24; background: rgba(251, 191, 36, 0.12); border-color: #fbbf24; }
     .card-body { padding: 20px; }
     .card-body.collapsed { display: none; }
     .search-box { display: flex; gap: 12px; max-width: 500px; margin-bottom: 20px; }
@@ -126,6 +130,13 @@
     .data-table th, .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); text-align: left; font-size: 0.95rem; }
     .data-table th { background: rgba(15, 23, 42, 0.8); color: var(--accent); cursor: pointer; }
     .data-table tbody tr { background: rgba(30, 41, 59, 0.3); }
+    .title-refresh {
+      padding: 0; border: 0; background: var(--accent-gradient);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font: inherit; cursor: pointer; text-align: left;
+    }
+    .title-refresh:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+    .list-sort-controls { display: none; }
     .addr-link { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 500; }
     .filter-group-title { font-size: 0.9rem; color: var(--text-secondary); margin: 16px 0 10px; display: flex; justify-content: space-between; align-items: center; }
     .clear-filter-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; cursor: pointer; }
@@ -194,12 +205,57 @@
       .nav-tabs.open { display: flex; }
       .nav-tabs.open .nav-btn { width: 100%; flex: 0 0 auto; text-align: left; }
     }
+    @media (max-width: 640px) {
+      .list-sort-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        color: var(--text-secondary);
+      }
+      .list-sort-controls select {
+        min-height: 38px;
+        padding: 6px 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.85);
+        color: var(--text-primary);
+        font: inherit;
+      }
+      #allRecordsTable, #filterDetailTable { min-width: 0; width: 100%; }
+      #allRecordsTable thead, #filterDetailTable thead { display: none; }
+      #allRecordsTable tbody, #filterDetailTable tbody { display: block; }
+      #allRecordsTable tbody tr, #filterDetailTable tbody tr {
+        display: block;
+        margin-bottom: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-card);
+      }
+      #allRecordsTable td[data-label], #filterDetailTable td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(74px, 0.35fr) minmax(0, 1fr);
+        gap: 10px;
+        overflow-wrap: anywhere;
+        border-bottom: 1px solid var(--border-color);
+      }
+      #allRecordsTable td[data-label]::before, #filterDetailTable td[data-label]::before {
+        content: attr(data-label);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      #allRecordsTable td[colspan], #filterDetailTable td[colspan] {
+        display: block;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header id="mainHeader" style="display: none;">
-    <h1>台北市舊衣</h1>
+    <h1><button class="title-refresh" type="button" aria-label="重新整理頁面" onclick="window.location.reload()">台北市舊衣</button></h1>
     <button id="navToggle" class="nav-toggle" type="button" aria-label="開啟導覽選單"
       aria-controls="mainNav" aria-expanded="false" onclick="toggleNavMenu()">☰</button>
   </header>
@@ -221,7 +277,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">編號 / 地址搜尋</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">收合</button>
+          <button class="collapse-btn" type="button" aria-label="收合" title="收合" aria-expanded="true" onclick="toggleCollapse(this)">−</button>
         </div>
         <div class="card-body">
           <div class="search-box">
@@ -238,7 +294,7 @@
         <div class="card" id="searchMapCard" style="display: none;">
           <div class="card-header">
             <span class="card-title">搜尋結果地圖與街景</span>
-            <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+            <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
           </div>
           <div class="card-body collapsed">
             <p class="map-status" id="searchMapStatus" role="status">搜尋地址或編號後顯示地圖。</p>
@@ -252,7 +308,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title" id="districtSummaryTitle">各行政區數量統計</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
         </div>
         <div class="card-body collapsed">
           <div class="table-responsive">
@@ -267,9 +323,16 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title" id="allRecordsTitle">核准地點總覽清單</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
         </div>
         <div class="card-body collapsed">
+          <label class="list-sort-controls" for="allRecordsSort">
+            排列方式
+            <select id="allRecordsSort" onchange="setAllRecordsSort(this.value)">
+              <option value="id">編號</option>
+              <option value="districtVillage">行政區＋里別</option>
+            </select>
+          </label>
           <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
             <table class="data-table" id="allRecordsTable">
               <thead>
@@ -290,12 +353,11 @@
 
     </section>
 
-    <!-- 分頁 2：行政區+里別+團體查詢 -->
     <section id="tab-filter" class="tab-section">
       <div class="card">
         <div class="card-header">
           <span class="card-title">條件篩選 (雙向即時聯動)</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
         </div>
         <div class="card-body collapsed">
           <div class="filter-group-title">
@@ -307,7 +369,7 @@
           <div id="villageWrapper" style="display: none;">
             <div class="filter-group-title">
               <span>里別 (可複選)</span>
-              <button class="collapse-btn" onclick="toggleVillageSection(this)">展開</button>
+              <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleVillageSection(this)">+</button>
             </div>
             <div id="villageChips" class="chip-container" style="display: none;"></div>
           </div>
@@ -320,7 +382,7 @@
       <div class="card" id="filterStatsCard" style="display: none;">
         <div class="card-header">
           <span class="card-title" id="filterStatsTitle">篩選統計表</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
         </div>
         <div class="card-body collapsed">
           <div class="table-responsive">
@@ -332,9 +394,16 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">地點明細</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
         </div>
         <div class="card-body collapsed">
+          <label class="list-sort-controls" for="filterRecordsSort">
+            排列方式
+            <select id="filterRecordsSort" onchange="setFilterRecordsSort(this.value)">
+              <option value="id">編號</option>
+              <option value="districtVillage">行政區＋里別</option>
+            </select>
+          </label>
           <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
             <table class="data-table" id="filterDetailTable">
               <thead>
@@ -356,7 +425,7 @@
         <div class="card" id="listMapCard" style="display: none;">
           <div class="card-header">
             <span class="card-title">列表地圖</span>
-            <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+            <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
           </div>
           <div class="card-body collapsed">
             <p class="map-status" id="listMapStatus" role="status">列表載入後顯示地圖。</p>
@@ -371,7 +440,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">資料更新資訊</span>
-          <button class="collapse-btn" onclick="toggleCollapse(this)">展開</button>
+          <button class="collapse-btn" type="button" aria-label="展開" title="展開" aria-expanded="false" onclick="toggleCollapse(this)">+</button>
         </div>
         <div class="card-body collapsed">
           <table class="kv-table">
@@ -388,7 +457,8 @@
 
   <script>
     let ALL_RECORDS = [], currentOrgRecords = [], allTableData = [];
-    let allTableSort = { key: 'index', asc: true };
+    let allTableSort = { key: 'id', asc: true };
+    let filterTableSort = { key: 'districtVillage', asc: true };
     let selectedDistricts = new Set(), selectedVillages = new Set(), selectedOrgs = new Set();
     let filterStatsData = [], filterStatsSort = { key: 'count', asc: false };
     let orgStyleMap = {};
@@ -416,14 +486,51 @@
       { color: '#4f46e5', symbol: '⌂' }
     ];
 
-    window.onload = function() {
-      google.script.run
-        .withSuccessHandler(initApp)
-        .withFailureHandler(err => {
-          document.getElementById('loader').innerHTML = '<span style="color: #f87171;">資料載入失敗：' + escapeHtml(err.message) + '</span>';
-        })
-        .getAppData();
-    };
+    function loadAppData() {
+      const loader = document.getElementById('loader');
+      let responseReceived = false;
+      loader.textContent = '頁面已啟動，正在等待資料服務回應...';
+      const responseTimeout = window.setTimeout(() => {
+        if (!responseReceived) {
+          loader.textContent = '已等待 20 秒，頁面仍未收到資料回應。';
+        }
+      }, 20000);
+
+      try {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          throw new Error('目前頁面無法使用 Apps Script 服務。');
+        }
+
+        google.script.run
+          .withSuccessHandler(data => {
+            responseReceived = true;
+            window.clearTimeout(responseTimeout);
+            if (data && data.error) {
+              loader.textContent = '資料載入失敗：' + data.error;
+              return;
+            }
+            if (!data || !Array.isArray(data.records)) {
+              loader.textContent = '資料載入失敗：伺服器回傳格式不正確。';
+              return;
+            }
+            const recordCount = data && Array.isArray(data.records) ? data.records.length : 0;
+            loader.textContent = `已收到 ${recordCount} 筆資料，正在初始化...`;
+            initApp(data);
+          })
+          .withFailureHandler(err => {
+            responseReceived = true;
+            window.clearTimeout(responseTimeout);
+            loader.textContent = '資料載入失敗：' + (err && err.message ? err.message : String(err || '未知錯誤'));
+          })
+          .getAppData();
+      } catch (err) {
+        responseReceived = true;
+        window.clearTimeout(responseTimeout);
+        loader.textContent = '資料載入失敗：' + (err && err.message ? err.message : String(err || '未知錯誤'));
+      }
+    }
+
+    loadAppData();
 
     function setMapStatus(mapType, message) {
       const status = document.getElementById(mapType + 'MapStatus');
@@ -648,17 +755,17 @@
 
         if (card === searchCard) {
           cardBody.classList.remove('collapsed');
-          collapseBtn.textContent = '收合';
+          setCollapseButtonState(collapseBtn, true);
         } else {
           cardBody.classList.add('collapsed');
-          collapseBtn.textContent = '展開';
+          setCollapseButtonState(collapseBtn, false);
         }
       });
 
       const villageChips = document.getElementById('villageChips');
       const villageBtn = document.querySelector('#villageWrapper .collapse-btn');
       if (villageChips) villageChips.style.display = 'none';
-      if (villageBtn) villageBtn.textContent = '展開';
+      if (villageBtn) setCollapseButtonState(villageBtn, false);
     }
 
     function setTabCollapsedCards(tabId) {
@@ -673,7 +780,7 @@
             (tabId === 'tab-filter' && card.querySelector('#districtChips'));
 
           cardBody.classList.toggle('collapsed', !shouldExpand);
-          collapseBtn.textContent = shouldExpand ? '收合' : '展開';
+          setCollapseButtonState(collapseBtn, shouldExpand);
         });
       });
 
@@ -681,7 +788,7 @@
         const villageChips = document.getElementById('villageChips');
         const villageBtn = document.querySelector('#villageWrapper .collapse-btn');
         if (villageChips) villageChips.style.display = 'none';
-        if (villageBtn) villageBtn.textContent = '展開';
+        if (villageBtn) setCollapseButtonState(villageBtn, false);
       }
     }
 
@@ -709,7 +816,7 @@
           buildMapMarkers('search', ALL_RECORDS);
           buildMapMarkers('list', ALL_RECORDS);
           updateMap('search', ALL_RECORDS);
-          updateMap('list', PENDING_FILTER_RECORDS || ALL_RECORDS);
+          updateMap('list', ALL_RECORDS);
         }
         renderFilterButtons();
         renderFilterResults();
@@ -785,10 +892,18 @@
       }
     }
 
+    function setCollapseButtonState(btn, expanded) {
+      const action = expanded ? '收合' : '展開';
+      btn.textContent = expanded ? '−' : '+';
+      btn.setAttribute('aria-label', action);
+      btn.setAttribute('aria-expanded', String(expanded));
+      btn.title = action;
+    }
+
     function toggleCollapse(btn) {
       const cardBody = btn.closest('.card').querySelector('.card-body');
       const isCollapsed = cardBody.classList.toggle('collapsed');
-      btn.textContent = isCollapsed ? '展開' : '收合';
+      setCollapseButtonState(btn, !isCollapsed);
       const canvas = cardBody.querySelector('.map-canvas');
       if (!isCollapsed && canvas) {
         const mapType = canvas.id.replace('MapCanvas', '');
@@ -808,14 +923,14 @@
       const cardBody = card.querySelector('.card-body');
       const collapseBtn = card.querySelector('.collapse-btn');
       cardBody.classList.toggle('collapsed', Boolean(keepCollapsed));
-      collapseBtn.textContent = keepCollapsed ? '展開' : '收合';
+      setCollapseButtonState(collapseBtn, !keepCollapsed);
     }
 
     function toggleVillageSection(btn) {
       const chips = document.getElementById('villageChips');
       const isCollapsed = chips.style.display === 'none';
       chips.style.display = isCollapsed ? 'flex' : 'none';
-      btn.textContent = isCollapsed ? '收合' : '展開';
+      setCollapseButtonState(btn, isCollapsed);
     }
 
     function handleSearchEnter(e) { if (e.key === 'Enter') searchByInput(); }
@@ -1031,6 +1146,8 @@
 
       document.getElementById('allRecordsTitle').textContent = `核准地點總覽清單 (團體：${orgName})`;
       allTableData = currentOrgRecords.map((r, i) => ({ ...r, index: i + 1 }));
+      sortRecordRows(allTableData, allTableSort);
+      syncListSortControl('allRecordsSort', allTableSort.key);
       renderAllRecordsTable();
       PENDING_ID_LIST_RECORDS = currentOrgRecords;
       if (GOOGLE_MAPS.list) {
@@ -1041,12 +1158,54 @@
 
     function sortAllTable(key) {
       if (allTableSort.key === key) { allTableSort.asc = !allTableSort.asc; } else { allTableSort.key = key; allTableSort.asc = true; }
-      allTableData.sort((a, b) => {
-        let valA = a[key], valB = b[key];
-        if (key === 'index') return allTableSort.asc ? valA - valB : valB - valA;
-        return allTableSort.asc ? String(valA).localeCompare(String(valB), 'zh-Hant', { numeric: true }) : String(valB).localeCompare(String(valA), 'zh-Hant', { numeric: true });
-      });
+      sortRecordRows(allTableData, allTableSort);
+      syncListSortControl('allRecordsSort', key);
       renderAllRecordsTable();
+    }
+
+    function setAllRecordsSort(key) {
+      allTableSort = { key: key, asc: true };
+      sortRecordRows(allTableData, allTableSort);
+      renderAllRecordsTable();
+    }
+
+    function sortRecordRows(records, sortState) {
+      records.sort((a, b) => {
+        let result;
+        if (sortState.key === 'index') {
+          result = Number(a.index || 0) - Number(b.index || 0);
+        } else if (sortState.key === 'districtVillage') {
+          result = String(a.district || '').localeCompare(String(b.district || ''), 'zh-Hant', { numeric: true }) ||
+            String(a.village || '').localeCompare(String(b.village || ''), 'zh-Hant', { numeric: true }) ||
+            String(a.id || '').localeCompare(String(b.id || ''), 'zh-Hant', { numeric: true });
+        } else {
+          result = String(a[sortState.key] || '').localeCompare(String(b[sortState.key] || ''), 'zh-Hant', { numeric: true });
+        }
+        return sortState.asc ? result : -result;
+      });
+    }
+
+    function syncListSortControl(controlId, key) {
+      const control = document.getElementById(controlId);
+      if (!control) return;
+      if (key === 'id') control.value = 'id';
+      else if (key === 'districtVillage' || key === 'district' || key === 'village') control.value = 'districtVillage';
+    }
+
+    function setFilterRecordsSort(key) {
+      filterTableSort = { key: key, asc: true };
+      renderFilterResults();
+    }
+
+    function sortFilterTable(key) {
+      if (filterTableSort.key === key) {
+        filterTableSort.asc = !filterTableSort.asc;
+      } else {
+        filterTableSort.key = key;
+        filterTableSort.asc = true;
+      }
+      syncListSortControl('filterRecordsSort', key);
+      renderFilterResults();
     }
 
     function renderAllRecordsTable() {
@@ -1055,7 +1214,7 @@
         const linkUrl = getMapUrl("台北市" + r.district + r.address, r.mapUrl);
         const addrHtml = `<a href="${linkUrl}" target="_blank" class="addr-link">${escapeHtml(r.address)}</a>`;
         const idHtml = `<button type="button" class="map-link-button" onclick="focusRecordById('list', '${escapeJs(r.id)}')">${escapeHtml(r.id)}</button>`;
-        return `<tr><td>${r.index}</td><td>${idHtml}</td><td>${escapeHtml(r.district)}</td><td>${escapeHtml(r.village)}</td><td>${addrHtml}</td></tr>`;
+        return `<tr><td data-label="數量">${r.index}</td><td data-label="編號">${idHtml}</td><td data-label="行政區">${escapeHtml(r.district)}</td><td data-label="里別">${escapeHtml(r.village)}</td><td data-label="核准地點">${addrHtml}</td></tr>`;
       }).join('');
     }
 
@@ -1189,6 +1348,7 @@
         if (selectedOrgs.size > 0 && !selectedOrgs.has(r.org)) return false;
         return true;
       });
+      sortRecordRows(filtered, filterTableSort);
 
       const statsCard = document.getElementById('filterStatsCard');
       const statsTitle = document.getElementById('filterStatsTitle');
@@ -1230,7 +1390,7 @@
         const linkUrl = getMapUrl("台北市" + r.district + r.address, r.mapUrl);
         const addrHtml = `<a href="${linkUrl}" target="_blank" class="addr-link">${escapeHtml(r.address)}</a>`;
         const idHtml = `<button type="button" class="map-link-button" onclick="focusRecordById('list', '${escapeJs(r.id)}')">${escapeHtml(r.id)}</button>`;
-        return `<tr><td>${idHtml}</td><td>${escapeHtml(r.district)}</td><td>${escapeHtml(r.village)}</td><td>${addrHtml}</td><td>${escapeHtml(r.org)}</td></tr>`;
+        return `<tr><td data-label="編號">${idHtml}</td><td data-label="行政區">${escapeHtml(r.district)}</td><td data-label="里別">${escapeHtml(r.village)}</td><td data-label="核准地點">${addrHtml}</td><td data-label="團體名稱">${escapeHtml(r.org)}</td></tr>`;
       }).join('');
       PENDING_FILTER_RECORDS = filtered;
       if (GOOGLE_MAPS.list) {

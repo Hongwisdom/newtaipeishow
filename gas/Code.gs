@@ -57,11 +57,7 @@ function getAppData() {
       }
     };
   } catch (err) {
-    return {
-      records: [],
-      info: { updateDate: '錯誤', lastUpdateDate: '錯誤', totalCount: 0 },
-      error: err.message
-    };
+    throw new Error("讀取資料失敗：" + (err && err.message ? err.message : err));
   }
 }
 
